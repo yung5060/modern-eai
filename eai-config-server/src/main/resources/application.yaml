@@ -5,19 +5,31 @@ server:
 spring:
   application:
     name: eai-config-server
-  profiles:
-    active: native
   cloud:
     config:
       server:
-        native:
-          # Serves YAML/properties files from the root-level config-properties directory.
-          # Works whether launched from eai-config-server/ or the repository root,
-          # and can be overridden with CONFIG_PROPERTIES_LOCATION.
-          search-locations: ${CONFIG_PROPERTIES_LOCATION:file:../config-properties/,file:./config-properties/}
+        git:
+          # Serves YAML/properties files under config-properties/ directly from GitHub
+          uri: ${CONFIG_GIT_URI:https://github.com/yung5060/modern-eai.git}
+          default-label: ${CONFIG_GIT_DEFAULT_LABEL:main}
+          search-paths:
+            - ${CONFIG_GIT_SEARCH_PATHS:config-properties}
+          force-pull: true
 
 management:
   endpoints:
     web:
       exposure:
         include: health,info
+
+---
+spring:
+  config:
+    activate:
+      on-profile: native
+  cloud:
+    config:
+      server:
+        native:
+          # Optional local filesystem mode when running with --spring.profiles.active=native
+          search-locations: ${CONFIG_PROPERTIES_LOCATION:file:../config-properties/,file:./config-properties/}

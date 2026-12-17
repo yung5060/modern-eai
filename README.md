@@ -85,7 +85,7 @@ curl -i \
 
 ## 2. `eai-config-server`
 
-A Spring Cloud Config Server (`@EnableConfigServer`) running with the `native` profile to serve externalized gateway configuration and routing tables from the root-level `config-properties/` directory.
+A Spring Cloud Config Server (`@EnableConfigServer`) backed by **Git** by default, serving `config-properties/` directly from `https://github.com/yung5060/modern-eai.git` (`main` branch). An optional `native` profile is also configured for local filesystem development.
 
 ### Port & Endpoints
 * **Server port:** `8888` (graceful shutdown enabled)
@@ -98,10 +98,13 @@ A Spring Cloud Config Server (`@EnableConfigServer`) running with the `native` p
 * **`EaiGateway.yaml`**: Base gateway settings (`root-path`, fixed-length `header.*`, `rest.*`, and `kafka.*`).
 * **`EaiGateway-routeInfo.yaml`**: Interface ID to downstream URI mappings (`eai.gateway.routes.*`), including `IF_ACCT_01`, `IF_CARD_02`, `IF_REST_01`, and `IF_SWAPI01` (`https://www.swapi.tech/api/people`).
 
-### Key Environment Variable
+### Key Environment Variables
 | Env Var | Default | Description |
 | --- | --- | --- |
-| `CONFIG_PROPERTIES_LOCATION` | `file:../config-properties/,file:./config-properties/` | Native search locations (works from either `eai-config-server/` or repository root) |
+| `CONFIG_GIT_URI` | `https://github.com/yung5060/modern-eai.git` | Git repository URI served by Config Server |
+| `CONFIG_GIT_DEFAULT_LABEL` | `main` | Git branch/tag/commit label |
+| `CONFIG_GIT_SEARCH_PATHS` | `config-properties` | Subdirectory inside the Git repo containing YAML files |
+| `CONFIG_PROPERTIES_LOCATION` | `file:../config-properties/,file:./config-properties/` | Local search locations when running with `--spring.profiles.active=native` |
 
 ### Build & Run
 ```bash
@@ -109,8 +112,11 @@ A Spring Cloud Config Server (`@EnableConfigServer`) running with the `native` p
 cd eai-config-server
 ./gradlew test        # Windows: .\gradlew.bat test
 
-# Run Config Server
+# Run Config Server (GitHub backend)
 ./gradlew bootRun     # Windows: .\gradlew.bat bootRun
+
+# Run Config Server (local filesystem mode)
+./gradlew bootRun --args='--spring.profiles.active=native'
 ```
 
 ---
