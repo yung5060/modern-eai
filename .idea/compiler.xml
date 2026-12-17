@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="eai-config-server" options="-parameters" />
+      <module name="eai-config-server.main" options="-parameters" />
+      <module name="eai-config-server.test" options="-parameters" />
+      <module name="eai-gateway" options="-parameters" />
+      <module name="eai-gateway.main" options="-parameters" />
+      <module name="eai-gateway.test" options="-parameters" />
+    </option>
+  </component>
+</project>

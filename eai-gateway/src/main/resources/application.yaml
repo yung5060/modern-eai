@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: EaiGateway
+  profiles:
+    include: routeInfo
+  config:
+    # Loads EaiGateway.yaml and EaiGateway-routeInfo.yaml from the external Spring Cloud Config Server.
+    # Remove 'optional:' or set spring.cloud.config.fail-fast=true in production to require Config Server at startup.
+    import: optional:configserver:${CONFIG_SERVER_URI:http://localhost:8888}
+  cloud:
+    config:
+      fail-fast: false
+  reactor:
+    context-propagation: auto
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:oksusu-swamp:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        max.block.ms: 5000
+
+server:
+  port: 8080
+  shutdown: graceful
+
+management:
+  server:
+    port: 9000
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,refresh
+
+eai:
+  gateway:
+    root-path: /
+    header:
+      # Default byte offset/length/charset for legacy fixed-length body routing on "/"
+      interface-id-offset: 0
+      interface-id-length: 10
+      uuid-offset: 10
+      uuid-length: 36
+      charset: MS949
+    rest:
+      # URL prefix stripped before forwarding to the resolved downstream service
+      path-prefix: /REST
+      # HTTP request header carrying the interface ID for /REST/** requests
+      interface-id-header: X-Interface-Id
+      # HTTP request header carrying the transaction UUID for /REST/** requests
+      uuid-header: X-Uuid
+    kafka:
+      # Publishes request/response JSON logs ({uuid, type, body}) to Kafka without Schema Registry
+      enabled: true
+      topic: gateway-logs
+    # Routing table is intended to be supplied by Spring Cloud Config Server, e.g.:
+    # eai:
+    #   gateway:
+    #     routes:
+    #       IF_ACCT_01: http://core-banking:8081/eai/account
+    #       IF_CARD_02: http://card-system:8082/eai/card
+    #       IF_REST_01: http://rest-service:8083/api
+    routes: {}

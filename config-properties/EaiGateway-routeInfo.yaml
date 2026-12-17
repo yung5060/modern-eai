@@ -1,0 +1,7 @@
+eai:
+  gateway:
+    routes:
+      IF_ACCT_01: http://core-banking:8081/eai/account
+      IF_CARD_02: http://card-system:8082/eai/card
+      IF_REST_01: http://rest-service:8083/api
+      IF_SWAPI01: https://www.swapi.tech/api/people

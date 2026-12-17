@@ -1,0 +1,16 @@
+eai:
+  gateway:
+    root-path: /
+    header:
+      interface-id-offset: 0
+      interface-id-length: 10
+      uuid-offset: 10
+      uuid-length: 36
+      charset: MS949
+    rest:
+      path-prefix: /REST
+      interface-id-header: X-Interface-Id
+      uuid-header: X-Uuid
+    kafka:
+      enabled: true
+      topic: gateway-logs

@@ -1,0 +1,23 @@
+server:
+  port: 8888
+  shutdown: graceful
+
+spring:
+  application:
+    name: eai-config-server
+  profiles:
+    active: native
+  cloud:
+    config:
+      server:
+        native:
+          # Serves YAML/properties files from the root-level config-properties directory.
+          # Works whether launched from eai-config-server/ or the repository root,
+          # and can be overridden with CONFIG_PROPERTIES_LOCATION.
+          search-locations: ${CONFIG_PROPERTIES_LOCATION:file:../config-properties/,file:./config-properties/}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
